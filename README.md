@@ -1,3 +1,5 @@
+Техническое задание. Ссылка: https://drive.google.com/file/d/1vOMzpC2Bms8RvUU6rjuPx9_CJgflRhbs/view
+
 # Approval Service
 
 Approval Service — это backend-сервис для согласования внешних сущностей по их идентификаторам. Проект реализован на FastAPI, SQLAlchemy Async, PostgreSQL и поддерживает локальный запуск через Docker Compose.
