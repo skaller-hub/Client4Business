@@ -13,8 +13,10 @@ from app.schemas.approvals import (
     ApprovalDecisionResponse,
     ApprovalListResponse,
     ApprovalResponse,
+    ApproveDecisionRequest,
+    CancelDecisionRequest,
     CreateApprovalRequest,
-    DecisionRequest,
+    RejectDecisionRequest,
 )
 from app.services.approval import ApprovalService
 
@@ -71,11 +73,11 @@ async def get_approval_request(
     return ApprovalResponse.model_validate(request)
 
 
-@router.post("/{request_id}/decision", response_model=ApprovalDecisionResponse)
-async def decide_approval_request(
+@router.post("/{request_id}/approve", response_model=ApprovalDecisionResponse)
+async def approve_approval_request(
     workspace_id: Annotated[str, Path(...)],
     request_id: Annotated[uuid.UUID, Path(...)],
-    payload: DecisionRequest,
+    payload: ApproveDecisionRequest,
     auth_context: Annotated[AuthContext, Depends(verify_workspace_and_permissions("approval:decide"))],
     session: AsyncSession = Depends(get_session),
 ) -> ApprovalDecisionResponse:
@@ -83,9 +85,29 @@ async def decide_approval_request(
     request = await service.submit_decision(
         workspace_id=workspace_id,
         request_id=request_id,
-        decision=DbDecisionType(payload.decision.value),
+        decision=DbDecisionType.APPROVE,
         user_id=auth_context.user_id,
         comment=payload.comment,
+        reason=None,
+    )
+    return ApprovalDecisionResponse.model_validate(request)
+
+
+@router.post("/{request_id}/reject", response_model=ApprovalDecisionResponse)
+async def reject_approval_request(
+    workspace_id: Annotated[str, Path(...)],
+    request_id: Annotated[uuid.UUID, Path(...)],
+    payload: RejectDecisionRequest,
+    auth_context: Annotated[AuthContext, Depends(verify_workspace_and_permissions("approval:decide"))],
+    session: AsyncSession = Depends(get_session),
+) -> ApprovalDecisionResponse:
+    service = ApprovalService(session)
+    request = await service.submit_decision(
+        workspace_id=workspace_id,
+        request_id=request_id,
+        decision=DbDecisionType.REJECT,
+        user_id=auth_context.user_id,
+        comment=None,
         reason=payload.reason,
     )
     return ApprovalDecisionResponse.model_validate(request)
@@ -95,6 +117,7 @@ async def decide_approval_request(
 async def cancel_approval_request(
     workspace_id: Annotated[str, Path(...)],
     request_id: Annotated[uuid.UUID, Path(...)],
+    payload: CancelDecisionRequest,
     auth_context: Annotated[AuthContext, Depends(verify_workspace_and_permissions("approval:cancel"))],
     session: AsyncSession = Depends(get_session),
 ) -> ApprovalDecisionResponse:
@@ -105,7 +128,7 @@ async def cancel_approval_request(
         decision=DbDecisionType.CANCEL,
         user_id=auth_context.user_id,
         comment=None,
-        reason=None,
+        reason=payload.reason,
     )
     return ApprovalDecisionResponse.model_validate(request)
 

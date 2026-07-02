@@ -1,11 +1,20 @@
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI, HTTPException, Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from app.api.v1.endpoints import router as approvals_router
+from app.db.session import init_db
 
 
-app = FastAPI(title="Approval Service", version="1.0.0")
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    await init_db()
+    yield
+
+
+app = FastAPI(title="Approval Service", version="1.0.0", lifespan=lifespan)
 
 
 @app.get("/health")

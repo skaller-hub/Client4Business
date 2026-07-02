@@ -54,25 +54,50 @@ curl -X POST http://localhost:8000/api/v1/workspaces/workspace-1/approval-reques
   -H "Idempotency-Key: req-1" \
   -H "Content-Type: application/json" \
   -d '{
-    "source_type": "publication",
-    "source_id": "source-123",
+    "sourceType": "publication",
+    "sourceId": "source-123",
     "title": "Review this content",
     "description": "Please review",
-    "reviewer_user_ids": ["reviewer-1"]
+    "reviewerUserIds": ["reviewer-1"]
   }'
 ```
 
-### Принятие решения
+### Согласование заявки
 
 ```bash
-curl -X POST http://localhost:8000/api/v1/workspaces/workspace-1/approval-requests/{request_id}/decision \
+curl -X POST http://localhost:8000/api/v1/workspaces/workspace-1/approval-requests/{request_id}/approve \
   -H "X-User-Id: user-1" \
   -H "X-Workspace-Id: workspace-1" \
   -H "X-User-Permissions: approval:create,approval.read,approval:decide,approval:cancel" \
   -H "Content-Type: application/json" \
   -d '{
-    "decision": "approve",
-    "reason": "Looks good"
+    "comment": "Approved"
+  }'
+```
+
+### Отклонение заявки
+
+```bash
+curl -X POST http://localhost:8000/api/v1/workspaces/workspace-1/approval-requests/{request_id}/reject \
+  -H "X-User-Id: user-1" \
+  -H "X-Workspace-Id: workspace-1" \
+  -H "X-User-Permissions: approval:create,approval.read,approval:decide,approval:cancel" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "reason": "Brand tone is wrong"
+  }'
+```
+
+### Отмена заявки
+
+```bash
+curl -X POST http://localhost:8000/api/v1/workspaces/workspace-1/approval-requests/{request_id}/cancel \
+  -H "X-User-Id: user-1" \
+  -H "X-Workspace-Id: workspace-1" \
+  -H "X-User-Permissions: approval:create,approval.read,approval:decide,approval:cancel" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "reason": "Draft was removed"
   }'
 ```
 

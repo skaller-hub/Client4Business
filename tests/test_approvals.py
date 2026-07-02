@@ -19,11 +19,11 @@ async def test_create_request_and_idempotency() -> None:
         }
 
         payload = {
-            "source_type": "publication",
-            "source_id": "source-123",
+            "sourceType": "publication",
+            "sourceId": "source-123",
             "title": "Test approval",
             "description": "Test description",
-            "reviewer_user_ids": ["reviewer-1"],
+            "reviewerUserIds": ["reviewer-1"],
         }
 
         response = await client.post(
@@ -33,7 +33,7 @@ async def test_create_request_and_idempotency() -> None:
         )
         assert response.status_code == 201, response.text
         body = response.json()
-        assert body["workspace_id"] == "workspace-1"
+        assert body["workspaceId"] == "workspace-1"
         assert body["status"] == "pending"
 
         second_response = await client.post(
@@ -77,11 +77,11 @@ async def test_permissions_required_for_action() -> None:
         create_resp = await client.post(
             "/api/v1/workspaces/workspace-3/approval-requests",
             json={
-                "source_type": "script",
-                "source_id": "source-456",
+                "sourceType": "script",
+                "sourceId": "source-456",
                 "title": "No decide permission",
                 "description": "Should fail",
-                "reviewer_user_ids": [],
+                "reviewerUserIds": [],
             },
             headers=create_headers,
         )
@@ -90,8 +90,8 @@ async def test_permissions_required_for_action() -> None:
 
         # Second: attempt to make a decision without `approval:decide` (must be forbidden)
         decision_resp = await client.post(
-            f"/api/v1/workspaces/workspace-3/approval-requests/{request_id}/decision",
-            json={"decision": "approve"},
+            f"/api/v1/workspaces/workspace-3/approval-requests/{request_id}/approve",
+            json={"comment": "Trying to approve"},
             headers=create_headers,
         )
         assert decision_resp.status_code == 403, decision_resp.text
@@ -112,11 +112,11 @@ async def test_terminal_status_cannot_be_changed() -> None:
         create_response = await client.post(
             "/api/v1/workspaces/workspace-4/approval-requests",
             json={
-                "source_type": "scenario",
-                "source_id": "source-789",
+                "sourceType": "scenario",
+                "sourceId": "source-789",
                 "title": "Terminal state test",
                 "description": "desc",
-                "reviewer_user_ids": ["reviewer-a"],
+                "reviewerUserIds": ["reviewer-a"],
             },
             headers=headers,
         )
@@ -124,15 +124,15 @@ async def test_terminal_status_cannot_be_changed() -> None:
         request_id = create_response.json()["id"]
 
         approve_response = await client.post(
-            f"/api/v1/workspaces/workspace-4/approval-requests/{request_id}/decision",
-            json={"decision": "approve"},
+            f"/api/v1/workspaces/workspace-4/approval-requests/{request_id}/approve",
+            json={"comment": "Approved"},
             headers=headers,
         )
         assert approve_response.status_code == 200, approve_response.text
 
         second_decision_response = await client.post(
-            f"/api/v1/workspaces/workspace-4/approval-requests/{request_id}/decision",
-            json={"decision": "reject"},
+            f"/api/v1/workspaces/workspace-4/approval-requests/{request_id}/reject",
+            json={"reason": "Should fail"},
             headers=headers,
         )
         assert second_decision_response.status_code == 400, second_decision_response.text

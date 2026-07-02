@@ -3,7 +3,8 @@ from enum import Enum
 import uuid
 from typing import Any
 
-from pydantic import BaseModel, Field, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
+from pydantic.alias_generators import to_camel
 
 
 class RequestStatus(str, Enum):
@@ -26,15 +27,25 @@ class CreateApprovalRequest(BaseModel):
     description: str | None = Field(default=None, max_length=5000)
     reviewer_user_ids: list[str] = Field(default_factory=list)
 
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", alias_generator=to_camel, populate_by_name=True)
 
 
-class DecisionRequest(BaseModel):
-    decision: DecisionType = Field(...)
-    reason: str | None = Field(default=None, max_length=2000)
+class ApproveDecisionRequest(BaseModel):
     comment: str | None = Field(default=None, max_length=5000)
 
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", alias_generator=to_camel, populate_by_name=True)
+
+
+class RejectDecisionRequest(BaseModel):
+    reason: str | None = Field(default=None, max_length=2000)
+
+    model_config = ConfigDict(extra="forbid", alias_generator=to_camel, populate_by_name=True)
+
+
+class CancelDecisionRequest(BaseModel):
+    reason: str | None = Field(default=None, max_length=2000)
+
+    model_config = ConfigDict(extra="forbid", alias_generator=to_camel, populate_by_name=True)
 
 
 class ApprovalResponse(BaseModel):
@@ -54,7 +65,7 @@ class ApprovalResponse(BaseModel):
     decided_at: datetime | None = None
     version: int
 
-    model_config = ConfigDict(from_attributes=True)
+    model_config = ConfigDict(from_attributes=True, alias_generator=to_camel, populate_by_name=True)
 
 
 class ApprovalListResponse(BaseModel):
@@ -72,7 +83,7 @@ class ApprovalDecisionResponse(BaseModel):
     reason: str | None = None
     comment: str | None = None
 
-    model_config = ConfigDict(from_attributes=True)
+    model_config = ConfigDict(from_attributes=True, alias_generator=to_camel, populate_by_name=True)
 
 
 class AuditLogResponse(BaseModel):
@@ -85,7 +96,7 @@ class AuditLogResponse(BaseModel):
     details: dict[str, Any] | None = None
     created_at: datetime
 
-    model_config = ConfigDict(from_attributes=True)
+    model_config = ConfigDict(from_attributes=True, alias_generator=to_camel, populate_by_name=True)
 
 
 class OutboxEventResponse(BaseModel):
@@ -100,17 +111,19 @@ class OutboxEventResponse(BaseModel):
     published_at: datetime | None = None
     last_error: str | None = None
 
-    model_config = ConfigDict(from_attributes=True)
+    model_config = ConfigDict(from_attributes=True, alias_generator=to_camel, populate_by_name=True)
 
 
 __all__ = [
     "ApprovalDecisionResponse",
     "ApprovalListResponse",
     "ApprovalResponse",
+    "ApproveDecisionRequest",
     "AuditLogResponse",
+    "CancelDecisionRequest",
     "CreateApprovalRequest",
-    "DecisionRequest",
     "DecisionType",
     "OutboxEventResponse",
+    "RejectDecisionRequest",
     "RequestStatus",
 ]
